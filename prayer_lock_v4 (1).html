@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Prayer Lock — ጸሎት ቁልፍ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@300;400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050710;--gold:#c9924a;--gold2:#e8c17a;
+  --gold-dim:rgba(201,146,74,0.08);--gold-glow:rgba(201,146,74,0.18);
+  --cream:#f0e6d3;--muted:#7a6e63;--muted2:rgba(120,110,99,0.35);
+  --border:rgba(201,146,74,0.2);--card:rgba(12,14,26,0.96);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);}
+body{font-family:'Jost','Noto Sans Ethiopic',sans-serif;color:var(--cream);}
+
+/* ─── SACRED BG ─── */
+#sacred{position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:linear-gradient(180deg,#040610 0%,#07091a 50%,#090b18 100%);}
+.glow{position:absolute;border-radius:50%;pointer-events:none;}
+.glow.a{width:700px;height:450px;top:-100px;left:50%;transform:translateX(-50%);
+  background:radial-gradient(ellipse,rgba(201,146,74,0.11) 0%,transparent 70%);
+  animation:gp 9s ease-in-out infinite;}
+.glow.b{width:500px;height:280px;top:44%;left:50%;transform:translateX(-50%);
+  background:radial-gradient(ellipse,rgba(201,146,74,0.07) 0%,transparent 70%);
+  animation:gp 7s ease-in-out infinite;animation-delay:-4s;}
+@keyframes gp{0%,100%{opacity:.5;}50%{opacity:1;}}
+.rays{position:absolute;top:-10%;left:50%;transform:translateX(-50%);
+  width:160%;height:70%;
+  background:conic-gradient(from 173deg at 50% 100%,
+    transparent 0deg,rgba(201,146,74,.03) 20deg,transparent 40deg,
+    rgba(201,146,74,.025) 60deg,transparent 80deg,
+    rgba(201,146,74,.038) 100deg,transparent 120deg,
+    rgba(201,146,74,.022) 140deg,transparent 160deg,
+    rgba(201,146,74,.033) 180deg);
+  animation:rb 14s ease-in-out infinite;}
+@keyframes rb{0%,100%{opacity:.4;}50%{opacity:1;}}
+#pts{position:absolute;inset:0;pointer-events:none;}
+.pt{position:absolute;border-radius:50%;background:var(--gold2);opacity:0;
+  animation:pf linear infinite;}
+@keyframes pf{
+  0%{opacity:0;transform:translateY(100vh) scale(.4);}
+  6%{opacity:.7;}85%{opacity:.3;}
+  100%{opacity:0;transform:translateY(-5vh) translateX(15px) scale(1);}
+}
+
+/* ─── SHELL ─── */
+#app{position:relative;z-index:10;max-width:430px;margin:0 auto;height:100vh;overflow:hidden;}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
+  opacity:0;pointer-events:none;transition:opacity .65s cubic-bezier(.4,0,.2,1);
+  scrollbar-width:none;padding-bottom:90px;}
+.screen::-webkit-scrollbar{display:none;}
+.screen.active{opacity:1;pointer-events:all;}
+
+/* ─── RIPPLE ─── */
+#rl{position:fixed;inset:0;z-index:9999;pointer-events:none;}
+.rip{position:absolute;border-radius:50%;border:1px solid rgba(201,146,74,.4);
+  transform:translate(-50%,-50%) scale(0);animation:ri 1s ease-out forwards;pointer-events:none;}
+@keyframes ri{to{transform:translate(-50%,-50%) scale(6);opacity:0;}}
+
+/* ─── TOAST ─── */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);
+  z-index:9998;background:rgba(14,10,6,.97);border:1px solid var(--border);
+  border-radius:40px;padding:10px 24px;font-size:12px;letter-spacing:.8px;
+  color:var(--gold2);opacity:0;transition:all .4s;white-space:nowrap;font-weight:300;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast.navup{bottom:105px;}
+
+/* ─────────────────────────────────────────
+   LANGUAGE SCREEN
+───────────────────────────────────────── */
+#scr-lang{display:flex;flex-direction:column;align-items:center;
+  justify-content:center;min-height:100vh;padding:40px 28px;text-align:center;}
+.lc{font-size:76px;color:var(--gold);margin-bottom:28px;
+  filter:drop-shadow(0 0 28px rgba(201,146,74,.5));
+  animation:cbr 5s ease-in-out infinite;}
+@keyframes cbr{0%,100%{filter:drop-shadow(0 0 18px rgba(201,146,74,.35));}
+  50%{filter:drop-shadow(0 0 44px rgba(201,146,74,.7));}}
+.lname{font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:6px;color:var(--muted);margin-bottom:10px;}
+.ltitle{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:300;color:var(--gold2);letter-spacing:2px;margin-bottom:8px;}
+.lsub{font-family:'Noto Sans Ethiopic',sans-serif;font-size:15px;color:var(--muted);margin-bottom:50px;}
+.lbtns{display:flex;flex-direction:column;gap:13px;width:100%;max-width:270px;}
+.lbtn{padding:17px 24px;background:rgba(14,16,30,.88);border:1px solid var(--border);
+  border-radius:16px;color:var(--gold2);font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:300;letter-spacing:2.5px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:12px;transition:all .35s;}
+.lbtn:hover,.lbtn:active{background:rgba(201,146,74,.12);border-color:rgba(201,146,74,.5);transform:scale(1.02);}
+
+/* ─────────────────────────────────────────
+   QUESTION / ONBOARDING FLOW
+───────────────────────────────────────── */
+#scr-questions{display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;min-height:100vh;}
+.qwrap{width:100%;min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:56px 28px 130px;text-align:center;}
+.qicon{font-size:52px;margin-bottom:22px;animation:float 6s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.qlabel{font-size:10px;letter-spacing:3.5px;color:var(--muted);margin-bottom:14px;font-weight:300;}
+.qtext{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;
+  color:var(--gold2);line-height:1.4;margin-bottom:10px;letter-spacing:.5px;}
+.qtext.am{font-family:'Noto Sans Ethiopic',sans-serif;font-size:22px;}
+.qsub{font-size:14px;color:var(--muted);font-weight:300;line-height:1.75;
+  max-width:300px;margin:0 auto 28px;}
+
+/* Choices list */
+.choices{display:flex;flex-direction:column;gap:10px;width:100%;max-width:330px;margin:0 auto;}
+.ch{padding:14px 18px;border:1px solid var(--border);border-radius:50px;
+  background:var(--gold-dim);color:var(--cream);font-size:14px;font-weight:300;
+  cursor:pointer;transition:all .3s;letter-spacing:.2px;
+  display:flex;align-items:center;gap:12px;}
+.ch:hover,.ch:active{background:rgba(201,146,74,.16);border-color:rgba(201,146,74,.5);}
+.ch.sel{background:rgba(201,146,74,.22);border-color:var(--gold);color:var(--gold2);}
+.ch-ic{font-size:20px;flex-shrink:0;}
+
+/* Grid choices */
+.chgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:330px;margin:0 auto;}
+.chcard{padding:16px 12px;border:1px solid var(--border);border-radius:16px;
+  background:var(--gold-dim);color:var(--cream);font-size:13px;font-weight:300;
+  cursor:pointer;transition:all .3s;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:8px;}
+.chcard:hover,.chcard:active{background:rgba(201,146,74,.16);border-color:rgba(201,146,74,.45);}
+.chcard.sel{background:rgba(201,146,74,.22);border-color:var(--gold);color:var(--gold2);}
+.chcard-ic{font-size:26px;}
+
+/* Slider */
+.slider-val{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:300;
+  color:var(--gold);letter-spacing:2px;margin:8px 0;}
+.slider-wrap{width:100%;max-width:290px;margin:0 auto;}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:3px;border-radius:2px;
+  background:linear-gradient(to right,var(--gold) var(--pct,50%),var(--muted2) var(--pct,50%));
+  outline:none;cursor:pointer;margin:8px 0;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+  width:22px;height:22px;border-radius:50%;background:var(--gold);
+  box-shadow:0 0 12px rgba(201,146,74,.5);cursor:pointer;}
+.slider-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.5px;}
+
+/* Text input */
+.qinput{width:100%;max-width:300px;padding:15px 20px;
+  background:rgba(201,146,74,.06);border:1px solid var(--border);border-radius:16px;
+  color:var(--cream);font-family:'Jost','Noto Sans Ethiopic',sans-serif;
+  font-size:15px;font-weight:300;outline:none;resize:none;letter-spacing:.3px;
+  transition:border-color .3s;display:block;margin:0 auto;}
+.qinput::placeholder{color:var(--muted);}
+.qinput:focus{border-color:rgba(201,146,74,.5);}
+
+/* ── AVATAR PICKER (onboarding) ── */
+.av-picker-title{font-size:11px;letter-spacing:2px;color:var(--muted);margin-bottom:14px;font-weight:300;}
+.av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;max-width:330px;margin:0 auto 8px;}
+.av-item{
+  aspect-ratio:1;border-radius:50%;background:rgba(10,12,24,.9);
+  border:2px solid rgba(201,146,74,.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;cursor:pointer;transition:all .3s;
+  position:relative;overflow:hidden;
+}
+.av-item:hover{border-color:rgba(201,146,74,.5);background:rgba(201,146,74,.1);}
+.av-item.sel{
+  border-color:var(--gold);background:rgba(201,146,74,.18);
+  box-shadow:0 0 20px rgba(201,146,74,.35);
+}
+.av-item .av-check{
+  position:absolute;top:2px;right:2px;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--gold);color:#05070f;
+  font-size:9px;display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .25s;font-weight:700;
+}
+.av-item.sel .av-check{opacity:1;}
+/* SVG-style Orthodox avatars fallback using text+emoji combos */
+
+/* CTA fixed bar */
+.q-cta-bar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;z-index:200;
+  padding:14px 28px 44px;
+  background:linear-gradient(0deg,rgba(5,7,16,.98) 55%,transparent);
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+}
+.qcta{width:100%;max-width:310px;padding:17px;border-radius:50px;
+  background:linear-gradient(135deg,rgba(201,146,74,.32),rgba(201,146,74,.16));
+  border:1px solid rgba(201,146,74,.5);color:var(--gold2);
+  font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;
+  letter-spacing:2px;cursor:pointer;transition:all .4s;}
+.qcta:hover,.qcta:active{background:linear-gradient(135deg,rgba(201,146,74,.46),rgba(201,146,74,.28));transform:scale(1.01);}
+.qback{font-size:12px;color:var(--muted);cursor:pointer;letter-spacing:1px;padding:6px;}
+
+/* ─────────────────────────────────────────
+   AI PERSONALIZING
+───────────────────────────────────────── */
+#scr-ai{display:flex;flex-direction:column;align-items:center;
+  justify-content:center;min-height:100vh;padding:48px 28px;text-align:center;}
+.ai-ring{width:140px;height:140px;position:relative;margin:0 auto 36px;}
+.ai-ring svg{width:100%;height:100%;animation:spin 2s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ai-ring-icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:44px;filter:drop-shadow(0 0 18px rgba(201,146,74,.5));}
+.ai-title{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;
+  color:var(--gold2);letter-spacing:1.5px;margin-bottom:14px;}
+.ai-sub{font-size:13px;color:var(--muted);font-weight:300;line-height:1.9;max-width:290px;margin:0 auto;}
+.ai-steps{display:flex;flex-direction:column;gap:12px;width:100%;max-width:300px;margin:28px auto 0;}
+.ai-step{display:flex;align-items:center;gap:14px;padding:13px 18px;
+  background:var(--gold-dim);border:1px solid var(--border);border-radius:14px;
+  font-size:13px;color:var(--muted);font-weight:300;
+  opacity:0;transform:translateY(8px);transition:all .5s;}
+.ai-step.show{opacity:1;transform:translateY(0);}
+.ai-step.done{color:var(--cream);}
+.ai-step-ic{font-size:18px;flex-shrink:0;}
+.ai-chk{margin-left:auto;font-size:16px;opacity:0;transition:opacity .3s;color:var(--gold);}
+.ai-step.done .ai-chk{opacity:1;}
+
+/* ─────────────────────────────────────────
+   HOME
+───────────────────────────────────────── */
+#scr-home{padding-top:0;}
+.hm-top{padding:58px 24px 22px;position:relative;}
+.hm-greet{font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:6px;font-weight:300;}
+.hm-title{font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:300;
+  color:var(--gold2);letter-spacing:.8px;line-height:1.3;}
+/* profile bubble top-right */
+.hm-profile-btn{
+  position:absolute;top:54px;right:22px;
+  width:46px;height:46px;border-radius:50%;cursor:pointer;
+  background:rgba(201,146,74,.1);border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  transition:all .3s;
+}
+.hm-profile-btn:hover{background:rgba(201,146,74,.2);border-color:var(--gold);}
+
+.streak-row{display:flex;gap:10px;padding:0 24px 18px;}
+.streak-card{flex:1;padding:16px;background:var(--card);border:1px solid var(--border);
+  border-radius:16px;text-align:center;}
+.sc-num{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:300;color:var(--gold);}
+.sc-lbl{font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:2px;font-weight:300;}
+
+.sec-lbl{font-size:10px;letter-spacing:3px;color:var(--muted);margin:0 24px 10px;font-weight:300;}
+.plan-item{margin:0 20px 10px;padding:15px 18px;background:var(--card);
+  border:1px solid var(--border);border-radius:16px;
+  display:flex;align-items:center;gap:14px;cursor:pointer;transition:background .3s;}
+.plan-item:hover{background:rgba(201,146,74,.06);}
+.pi-ic{font-size:24px;flex-shrink:0;}
+.pi-title{font-size:14px;color:var(--cream);font-weight:300;letter-spacing:.2px;}
+.pi-sub{font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:.3px;}
+.pi-dur{font-size:12px;color:var(--gold);margin-left:auto;flex-shrink:0;}
+
+.verse-card{margin:0 20px 20px;padding:20px;background:rgba(201,146,74,.06);
+  border:1px solid var(--border);border-radius:18px;}
+.v-txt{font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;
+  color:var(--cream);line-height:1.75;margin-bottom:8px;font-weight:300;}
+.v-ref{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:300;}
+
+/* profile card */
+.profile-card{margin:0 20px 18px;padding:18px;background:var(--gold-dim);
+  border:1px solid var(--border);border-radius:18px;}
+.pc-row{display:flex;align-items:center;gap:14px;margin-bottom:12px;}
+.pc-av{font-size:34px;}
+.pc-name{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--gold2);font-weight:300;}
+.pc-sub{font-size:12px;color:var(--muted);margin-top:2px;letter-spacing:.3px;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;}
+.tag{padding:5px 12px;border-radius:20px;border:1px solid var(--border);
+  background:rgba(201,146,74,.1);font-size:10px;color:var(--gold);letter-spacing:.8px;}
+
+/* ─────────────────────────────────────────
+   PROGRESS
+───────────────────────────────────────── */
+#scr-progress{padding-top:56px;}
+.prog-hdr{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;
+  color:var(--gold2);letter-spacing:1.5px;padding:0 24px 22px;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 20px 18px;}
+.stat-card{padding:18px 16px;background:var(--card);border:1px solid var(--border);border-radius:16px;}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:300;color:var(--gold);line-height:1;}
+.stat-lbl{font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:4px;font-weight:300;}
+
+/* weekly bars */
+.week-card{margin:0 20px 18px;padding:18px;background:var(--card);border:1px solid var(--border);border-radius:16px;}
+.wk-lbl{font-size:10px;letter-spacing:2.5px;color:var(--muted);margin-bottom:14px;font-weight:300;}
+.wk-bars{display:flex;gap:7px;align-items:flex-end;height:80px;}
+.wk-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.wk-bar{width:100%;border-radius:4px 4px 0 0;
+  background:linear-gradient(180deg,rgba(201,146,74,.65),rgba(201,146,74,.2));
+  transition:height .8s cubic-bezier(.4,0,.2,1);min-height:4px;}
+.wk-day{font-size:9px;color:var(--muted);letter-spacing:.5px;}
+
+/* streak ring */
+.ring-wrap{display:flex;flex-direction:column;align-items:center;
+  margin:0 20px 18px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:16px;}
+.ring-title{font-size:10px;letter-spacing:2.5px;color:var(--muted);margin-bottom:16px;font-weight:300;}
+.ring-svg{width:140px;height:140px;}
+.ring-inner{text-align:center;}
+.ring-num{font-family:'Cormorant Garamond',serif;font-size:38px;color:var(--gold);font-weight:300;line-height:1;}
+.ring-unit{font-size:11px;color:var(--muted);letter-spacing:1.5px;margin-top:2px;}
+
+/* milestones */
+.milestone{display:flex;align-items:center;gap:14px;margin:0 20px 10px;
+  padding:14px 18px;background:var(--card);border:1px solid var(--border);border-radius:14px;}
+.ms-ic{font-size:26px;}
+.ms-title{font-size:14px;color:var(--cream);font-weight:300;}
+.ms-sub{font-size:11px;color:var(--muted);letter-spacing:.4px;margin-top:2px;}
+.ms-badge{margin-left:auto;padding:4px 10px;border-radius:20px;font-size:10px;
+  border:1px solid var(--border);background:rgba(201,146,74,.12);color:var(--gold);
+  letter-spacing:.8px;flex-shrink:0;}
+.ms-badge.locked{opacity:.4;color:var(--muted);}
+
+/* ─────────────────────────────────────────
+   COMMUNITY
+───────────────────────────────────────── */
+#scr-community{padding-top:56px;}
+.cm-top{display:flex;align-items:center;justify-content:space-between;padding:0 20px 20px;}
+.cm-hdr{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;
+  color:var(--gold2);letter-spacing:1.5px;}
+
+/* Write button — glowing feather pen */
+.write-fab{
+  width:48px;height:48px;border-radius:50%;cursor:pointer;
+  background:linear-gradient(135deg,rgba(201,146,74,.28),rgba(201,146,74,.12));
+  border:1.5px solid rgba(201,146,74,.5);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  box-shadow:0 0 18px rgba(201,146,74,.2);
+  transition:all .3s;
+  animation:fab-pulse 3s ease-in-out infinite;
+}
+@keyframes fab-pulse{
+  0%,100%{box-shadow:0 0 14px rgba(201,146,74,.2);}
+  50%{box-shadow:0 0 28px rgba(201,146,74,.4);}
+}
+.write-fab:hover,.write-fab:active{
+  background:linear-gradient(135deg,rgba(201,146,74,.45),rgba(201,146,74,.25));
+  border-color:var(--gold);transform:scale(1.08);
+}
+
+.post{margin:0 18px 12px;padding:17px;background:var(--card);
+  border:1px solid var(--border);border-radius:16px;}
+.post-hdr{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.post-av{width:38px;height:38px;border-radius:50%;background:rgba(201,146,74,.1);
+  border:1.5px solid var(--border);font-size:19px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.post-name{font-size:13px;color:var(--cream);font-weight:400;}
+.post-time{font-size:11px;color:var(--muted);margin-top:1px;}
+.post-mood{margin-left:auto;padding:4px 10px;border-radius:20px;font-size:10px;
+  background:rgba(201,146,74,.12);border:1px solid var(--border);color:var(--gold);letter-spacing:.8px;flex-shrink:0;}
+.post-txt{font-size:14px;color:var(--muted);line-height:1.75;margin-bottom:12px;font-weight:300;}
+.post-acts{display:flex;gap:16px;}
+.pact{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);
+  cursor:pointer;transition:color .25s;letter-spacing:.3px;}
+.pact:hover{color:var(--gold);}
+
+/* ─────────────────────────────────────────
+   JOURNAL OVERLAY (FIXED)
+───────────────────────────────────────── */
+#joverlay{
+  position:fixed;inset:0;z-index:600;
+  background:rgba(3,4,12,.88);backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity .4s;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+#joverlay.open{opacity:1;pointer-events:all;}
+.jsheet{
+  width:100%;max-width:430px;
+  background:#0c0f1e;border:1px solid var(--border);
+  border-radius:24px 24px 0 0;padding:22px 22px 44px;
+  transform:translateY(100%);transition:transform .5s cubic-bezier(.4,0,.2,1);
+}
+#joverlay.open .jsheet{transform:translateY(0);}
+.j-handle{width:36px;height:4px;border-radius:2px;background:var(--muted2);margin:0 auto 18px;}
+.j-title{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:300;
+  color:var(--gold2);letter-spacing:1px;margin-bottom:14px;}
+.j-sub{font-size:12px;color:var(--muted);margin-bottom:14px;letter-spacing:.3px;font-weight:300;}
+
+/* mood chips */
+.mood-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.mchip{padding:8px 14px;border-radius:40px;border:1px solid var(--border);
+  background:var(--gold-dim);font-size:13px;cursor:pointer;transition:all .25s;
+  color:var(--muted);letter-spacing:.3px;user-select:none;}
+.mchip:hover{background:rgba(201,146,74,.16);border-color:rgba(201,146,74,.4);}
+.mchip.sel{background:rgba(201,146,74,.22);border-color:var(--gold);color:var(--gold2);}
+
+.jtextarea{
+  width:100%;min-height:100px;padding:14px 16px;
+  background:rgba(201,146,74,.05);border:1px solid var(--border);
+  border-radius:14px;color:var(--cream);
+  font-family:'Jost','Noto Sans Ethiopic',sans-serif;
+  font-size:14px;font-weight:300;outline:none;resize:none;
+  letter-spacing:.2px;line-height:1.75;
+  transition:border-color .3s;margin-bottom:14px;
+}
+.jtextarea::placeholder{color:rgba(122,110,99,.6);}
+.jtextarea:focus{border-color:rgba(201,146,74,.45);}
+
+.jpost-btn{
+  width:100%;padding:15px;border-radius:50px;
+  background:linear-gradient(135deg,rgba(201,146,74,.35),rgba(201,146,74,.18));
+  border:1px solid rgba(201,146,74,.5);color:var(--gold2);
+  font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;
+  letter-spacing:2px;cursor:pointer;transition:all .35s;margin-bottom:10px;
+}
+.jpost-btn:hover,.jpost-btn:active{background:linear-gradient(135deg,rgba(201,146,74,.5),rgba(201,146,74,.3));}
+.jcancel-btn{
+  width:100%;padding:11px;border-radius:50px;background:transparent;
+  border:1px solid rgba(201,146,74,.12);color:var(--muted);
+  font-size:12px;cursor:pointer;letter-spacing:1px;transition:all .3s;
+}
+.jcancel-btn:hover{border-color:rgba(201,146,74,.3);color:var(--cream);}
+
+/* char counter */
+.j-counter{text-align:right;font-size:11px;color:var(--muted);margin-top:-10px;margin-bottom:10px;}
+
+/* ─────────────────────────────────────────
+   PROFILE MODAL
+───────────────────────────────────────── */
+#poverlay{
+  position:fixed;inset:0;z-index:600;
+  background:rgba(3,4,12,.88);backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity .4s;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+#poverlay.open{opacity:1;pointer-events:all;}
+.psheet{
+  width:100%;max-width:430px;background:#0c0f1e;
+  border:1px solid var(--border);border-radius:24px 24px 0 0;
+  padding:24px 24px 50px;
+  transform:translateY(100%);transition:transform .5s cubic-bezier(.4,0,.2,1);
+}
+#poverlay.open .psheet{transform:translateY(0);}
+.p-handle{width:36px;height:4px;border-radius:2px;background:var(--muted2);margin:0 auto 20px;}
+.p-av-big{font-size:64px;text-align:center;margin-bottom:10px;
+  filter:drop-shadow(0 0 20px rgba(201,146,74,.4));}
+.p-name-big{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;
+  color:var(--gold2);letter-spacing:1.5px;text-align:center;margin-bottom:4px;}
+.p-sub-txt{font-size:12px;color:var(--muted);text-align:center;letter-spacing:.5px;margin-bottom:20px;}
+.p-stat-row{display:flex;gap:10px;margin-bottom:20px;}
+.p-stat{flex:1;padding:14px;background:var(--gold-dim);border:1px solid var(--border);
+  border-radius:14px;text-align:center;}
+.p-stat-n{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--gold);font-weight:300;}
+.p-stat-l{font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:2px;}
+.p-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px;}
+.p-close{width:100%;padding:13px;border-radius:50px;background:transparent;
+  border:1px solid var(--border);color:var(--muted);font-size:13px;
+  cursor:pointer;transition:all .3s;letter-spacing:1px;}
+.p-close:hover{border-color:var(--gold);color:var(--cream);}
+
+/* ─────────────────────────────────────────
+   BOTTOM NAV
+───────────────────────────────────────── */
+#bnav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;z-index:300;
+  background:linear-gradient(0deg,rgba(5,7,16,.98),rgba(5,7,16,.84));
+  border-top:1px solid rgba(201,146,74,.1);
+  display:none;padding:10px 0 28px;
+}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;padding:4px;transition:all .3s;}
+.ni-ic{font-size:22px;color:rgba(120,110,99,.45);transition:all .3s;}
+.ni-lb{font-size:9px;letter-spacing:1px;color:rgba(120,110,99,.45);font-weight:300;transition:all .3s;}
+.ni.active .ni-ic,.ni.active .ni-lb{color:var(--gold);}
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div id="sacred">
+  <div class="glow a"></div><div class="glow b"></div>
+  <div class="rays"></div>
+  <div id="pts"></div>
+</div>
+<div id="rl"></div>
+<div id="toast"></div>
+
+<div id="app">
+
+  <!-- ══════════ LANGUAGE ══════════ -->
+  <div class="screen active" id="scr-lang">
+    <div class="lc">✝</div>
+    <div class="lname">PRAYER LOCK · ጸሎት ቁልፍ</div>
+    <div class="ltitle">Choose Your Language</div>
+    <div class="lsub">ቋንቋዎን ይምረጡ</div>
+    <div class="lbtns">
+      <button class="lbtn" onclick="setLang('en')"><span>🇬🇧</span>English</button>
+      <button class="lbtn" onclick="setLang('am')"><span>🇪🇹</span>አማርኛ</button>
+    </div>
+  </div>
+
+  <!-- ══════════ QUESTIONS ══════════ -->
+  <div class="screen" id="scr-questions">
+    <div id="qrender"></div>
+    <div class="q-cta-bar" id="qctabar">
+      <button class="qcta" id="qctabtn" onclick="nextQ()">Continue</button>
+      <div class="qback" id="qbackbtn" onclick="prevQ()" style="display:none;">← Back</div>
+    </div>
+  </div>
+
+  <!-- ══════════ AI ══════════ -->
+  <div class="screen" id="scr-ai">
+    <div class="ai-ring">
+      <svg viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="62" fill="none" stroke="rgba(201,146,74,.1)" stroke-width="2"/>
+        <circle cx="70" cy="70" r="62" fill="none" stroke="url(#ag)" stroke-width="2"
+          stroke-dasharray="390" stroke-dashoffset="195" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="ag" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="transparent"/>
+            <stop offset="100%" stop-color="#c9924a"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="ai-ring-icon" id="ai-av">✝</div>
+    </div>
+    <div class="ai-title" id="ai-title">Crafting your path...</div>
+    <div class="ai-sub" id="ai-sub">The Spirit is preparing a journey made only for you.</div>
+    <div class="ai-steps" id="ai-steps"></div>
+  </div>
+
+  <!-- ══════════ HOME ══════════ -->
+  <div class="screen" id="scr-home">
+    <div class="hm-top">
+      <div class="hm-greet" id="hm-greet">GOOD MORNING</div>
+      <div class="hm-title" id="hm-title">Peace be with you</div>
+      <div class="hm-profile-btn" id="hm-prof-btn" onclick="openProfile()">🙏</div>
+    </div>
+    <div class="profile-card" id="profile-card"></div>
+    <div class="streak-row">
+      <div class="streak-card">
+        <div class="sc-num" id="sc-streak">0</div>
+        <div class="sc-lbl" id="sc-s-lbl">DAY STREAK</div>
+      </div>
+      <div class="streak-card">
+        <div class="sc-num" id="sc-mins">0</div>
+        <div class="sc-lbl" id="sc-m-lbl">MINUTES PRAYED</div>
+      </div>
+      <div class="streak-card">
+        <div class="sc-num" id="sc-sess">0</div>
+        <div class="sc-lbl" id="sc-ss-lbl">SESSIONS</div>
+      </div>
+    </div>
+    <div class="sec-lbl" id="hm-plan-lbl">YOUR PLAN FOR TODAY</div>
+    <div id="plan-items"></div>
+    <div class="sec-lbl" id="hm-verse-lbl" style="margin-top:6px;">FOR YOUR SOUL TODAY</div>
+    <div class="verse-card">
+      <div class="v-txt" id="v-txt">"Be still, and know that I am God."</div>
+      <div class="v-ref" id="v-ref">PSALM 46:10</div>
+    </div>
+    <div style="height:16px;"></div>
+  </div>
+
+  <!-- ══════════ PROGRESS ══════════ -->
+  <div class="screen" id="scr-progress">
+    <div class="prog-hdr" id="prog-hdr">Progress</div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="p-streak">0</div>
+        <div class="stat-lbl" id="p-s-lbl">DAY STREAK</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="p-mins">0</div>
+        <div class="stat-lbl" id="p-m-lbl">TOTAL MINUTES</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="p-sess">0</div>
+        <div class="stat-lbl" id="p-ss-lbl">SESSIONS</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="p-week">0%</div>
+        <div class="stat-lbl" id="p-w-lbl">THIS WEEK</div>
+      </div>
+    </div>
+
+    <!-- Streak Ring -->
+    <div class="ring-wrap">
+      <div class="ring-title" id="ring-title">CONSISTENCY RING</div>
+      <svg class="ring-svg" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="56" fill="none" stroke="rgba(201,146,74,.1)" stroke-width="7"/>
+        <circle id="ring-arc" cx="70" cy="70" r="56" fill="none" stroke="url(#rg)" stroke-width="7"
+          stroke-dasharray="352" stroke-dashoffset="352" stroke-linecap="round"
+          transform="rotate(-90 70 70)" style="transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)"/>
+        <defs>
+          <linearGradient id="rg" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#c9924a"/>
+            <stop offset="100%" stop-color="#e8c17a"/>
+          </linearGradient>
+        </defs>
+        <foreignObject x="35" y="40" width="70" height="60">
+          <div xmlns="http://www.w3.org/1999/xhtml" class="ring-inner">
+            <div class="ring-num" id="ring-pct">0%</div>
+            <div class="ring-unit" id="ring-unit">THIS WEEK</div>
+          </div>
+        </foreignObject>
+      </svg>
+    </div>
+
+    <!-- Weekly bars -->
+    <div class="week-card">
+      <div class="wk-lbl" id="wk-lbl">THIS WEEK</div>
+      <div class="wk-bars" id="wk-bars"></div>
+    </div>
+
+    <!-- Milestones -->
+    <div class="sec-lbl" id="ms-lbl" style="margin-top:4px;">MILESTONES</div>
+    <div id="milestones"></div>
+    <div style="height:16px;"></div>
+  </div>
+
+  <!-- ══════════ COMMUNITY ══════════ -->
+  <div class="screen" id="scr-community">
+    <div class="cm-top">
+      <div class="cm-hdr" id="cm-hdr">Community</div>
+      <div class="write-fab" id="write-fab" onclick="openJournal()" title="Share how you're feeling">✍️</div>
+    </div>
+    <div id="posts-feed"></div>
+    <div style="height:16px;"></div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ── BOTTOM NAV ── -->
+<div id="bnav" style="display:none;">
+  <div style="display:flex;width:100%;">
+    <div class="ni active" id="ni-home" onclick="goNav('home')">
+      <div class="ni-ic">🏠</div><div class="ni-lb" id="nl-home">Home</div>
+    </div>
+    <div class="ni" id="ni-progress" onclick="goNav('progress')">
+      <div class="ni-ic">📊</div><div class="ni-lb" id="nl-progress">Progress</div>
+    </div>
+    <div class="ni" id="ni-community" onclick="goNav('community')">
+      <div class="ni-ic">🕊️</div><div class="ni-lb" id="nl-community">Community</div>
+    </div>
+    <div class="ni" id="ni-profile" onclick="openProfile()">
+      <div class="ni-ic" id="ni-profile-ic">👤</div><div class="ni-lb" id="nl-profile">Profile</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── JOURNAL OVERLAY ── -->
+<div id="joverlay" onclick="jOverlayTap(event)">
+  <div class="jsheet">
+    <div class="j-handle"></div>
+    <div class="j-title" id="j-title">How are you feeling?</div>
+    <div class="j-sub" id="j-sub">Choose a mood, then share what's on your heart.</div>
+    <div class="mood-row" id="mood-row"></div>
+    <textarea class="jtextarea" id="j-text" rows="4" placeholder="Write what's on your heart..." maxlength="280" oninput="updateCounter()"></textarea>
+    <div class="j-counter"><span id="j-count">0</span>/280</div>
+    <button class="jpost-btn" id="j-post-btn" onclick="submitPost()">Share with Community</button>
+    <button class="jcancel-btn" onclick="closeJournal()">Not now</button>
+  </div>
+</div>
+
+<!-- ── PROFILE MODAL ── -->
+<div id="poverlay" onclick="pOverlayTap(event)">
+  <div class="psheet">
+    <div class="p-handle"></div>
+    <div class="p-av-big" id="p-av-big">🙏</div>
+    <div class="p-name-big" id="p-name-big">Child of God</div>
+    <div class="p-sub-txt" id="p-sub-txt">Member since today · 0 day streak</div>
+    <div class="p-stat-row">
+      <div class="p-stat">
+        <div class="p-stat-n" id="ps-streak">0</div>
+        <div class="p-stat-l" id="ps-s-lbl">STREAK</div>
+      </div>
+      <div class="p-stat">
+        <div class="p-stat-n" id="ps-mins">0</div>
+        <div class="p-stat-l" id="ps-m-lbl">MINUTES</div>
+      </div>
+      <div class="p-stat">
+        <div class="p-stat-n" id="ps-sess">0</div>
+        <div class="p-stat-l" id="ps-ss-lbl">SESSIONS</div>
+      </div>
+    </div>
+    <div class="p-tags" id="p-tags"></div>
+    <button class="p-close" onclick="closeProfile()">Close</button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+let lang='en', qIdx=0, answers={}, userProfile={};
+let streak=0, totalMins=0, sessions=0;
+let weekData=[0,0,0,0,0,0,0];
+let posts=[];
+let selectedMood='';
+
+/* ══════════════════════════════════════
+   TRANSLATIONS
+══════════════════════════════════════ */
+const TR={
+  en:{
+    cont:'Continue', back:'← Back',
+    gm:'GOOD MORNING', ga:'GOOD AFTERNOON', ge:'GOOD EVENING',
+    peace:'Peace be with you,',
+    plan_lbl:'YOUR PLAN FOR TODAY', verse_lbl:'FOR YOUR SOUL TODAY',
+    nl_home:'Home', nl_prog:'Progress', nl_comm:'Community', nl_prof:'Profile',
+    cm_hdr:'Community',
+    prog_hdr:'Progress',
+    ring_title:'CONSISTENCY RING', wk_lbl:'THIS WEEK', ms_lbl:'MILESTONES',
+    p_s_lbl:'DAY STREAK', p_m_lbl:'TOTAL MINUTES', p_ss_lbl:'SESSIONS', p_w_lbl:'THIS WEEK',
+    ai_title:'Crafting your path...', ai_sub:'The Spirit is preparing a journey made only for you.',
+    ai_steps:[
+      {ic:'🧠',txt:'Reading your soul profile'},
+      {ic:'📖',txt:'Selecting your Bible verses'},
+      {ic:'🙏',txt:'Building your prayer plan'},
+      {ic:'✝',txt:'Personalizing your journey'},
+    ],
+    j_title:'How are you feeling?',
+    j_sub:'Choose a mood, then share what\'s on your heart.',
+    j_post:'Share with Community',
+    j_cancel:'Not now',
+    moods:['🙏 Peaceful','😔 Sad','😰 Anxious','🔥 Motivated','😞 Hopeless','💛 Grateful','😤 Frustrated','🌿 Healing'],
+    ms:[
+      {ic:'🌱',t:'First Prayer',s:'Complete your first session'},
+      {ic:'🔥',t:'3-Day Streak',s:'Pray 3 days in a row'},
+      {ic:'✝',t:'Week of Faith',s:'7 consecutive days'},
+      {ic:'⭐',t:'Holy Month',s:'30 days of prayer'},
+    ],
+    sc_s:'DAY STREAK', sc_m:'MINUTES PRAYED', sc_ss:'SESSIONS',
+    av_pick:'Choose Your Guardian',
+    av_sub:'Pick the avatar that walks with you.',
+  },
+  am:{
+    cont:'ቀጥል', back:'← ተመለስ',
+    gm:'እንደምን አደሩ', ga:'እንደምን ዋሉ', ge:'እንደምን አመሹ',
+    peace:'ሰላም ከናንተ ጋር ይሁን,',
+    plan_lbl:'ዛሬ ዕቅድዎ', verse_lbl:'ለነፍስዎ ዛሬ',
+    nl_home:'መነሻ', nl_prog:'እድገት', nl_comm:'ማህበረሰብ', nl_prof:'መገለጫ',
+    cm_hdr:'ማህበረሰብ',
+    prog_hdr:'እድገት',
+    ring_title:'ቋሚነት', wk_lbl:'ይህ ሳምንት', ms_lbl:'ምልክቶች',
+    p_s_lbl:'ቀን ቀን', p_m_lbl:'ጠቅላላ ደቂቃ', p_ss_lbl:'ክፍለ ጊዜ', p_w_lbl:'ይህ ሳምንት',
+    ai_title:'የጉዞዎን መንገድ እየሠሩ...', ai_sub:'መንፈሱ ለናንተ ብቻ የሆነ ጉዞ እያዘጋጀ ነው።',
+    ai_steps:[
+      {ic:'🧠',txt:'የነፍስ መገለጫ እያነበቡ'},
+      {ic:'📖',txt:'የመጽሐፍ ቅዱስ ጥቅሶች እየመረጡ'},
+      {ic:'🙏',txt:'የጸሎት ዕቅድ እየሠሩ'},
+      {ic:'✝',txt:'ጉዞዎን እያዘጋጁ'},
+    ],
+    j_title:'እንዴት ይሰማዎታል?',
+    j_sub:'ስሜት ይምረጡ, ከዚያ ልብዎ ያለውን ይፃፉ።',
+    j_post:'ከማህበረሰቡ ጋር ያካፍሉ',
+    j_cancel:'አሁን አይሆንም',
+    moods:['🙏 ሰላም','😔 ሀዘን','😰 ጭንቀት','🔥 ተነሳሽ','😞 ተስፋ ቢስ','💛 ምስጋና','😤 ቅሬታ','🌿 መፈወስ'],
+    ms:[
+      {ic:'🌱',t:'የመጀመሪያ ጸሎት',s:'የመጀመሪያ ክፍለ ጊዜ'},
+      {ic:'🔥',t:'3 ቀን ቀጠሮ',s:'3 ቀናት ዘወትር'},
+      {ic:'✝',t:'የእምነት ሳምንት',s:'7 ተከታታይ ቀናት'},
+      {ic:'⭐',t:'ቅዱስ ወር',s:'30 ቀን ጸሎት'},
+    ],
+    sc_s:'ቀን STREAK', sc_m:'ደቂቃ ጸሎት', sc_ss:'ክፍለ ጊዜ',
+    av_pick:'ጠባቂዎን ይምረጡ',
+    av_sub:'ከናንተ ጋር የሚሄደውን አቫታር ይምረጡ።',
+  }
+};
+let T=TR.en;
+
+/* Orthodox-style avatar options */
+const AVATARS=[
+  {em:'🛡️',name:'St. George'},
+  {em:'🕊️',name:'Holy Spirit'},
+  {em:'✝️',name:'The Cross'},
+  {em:'👼',name:'Angel'},
+  {em:'📿',name:'Prayer Rope'},
+  {em:'🌿',name:'Olive Branch'},
+  {em:'⛪',name:'Church'},
+  {em:'🦁',name:'Lion of Judah'},
+  {em:'📖',name:'The Bible'},
+  {em:'🕯️',name:'Candle'},
+  {em:'🌟',name:'Star of David'},
+  {em:'🙏',name:'Prayer Hands'},
+];
+let selAv=AVATARS[11]; // default: prayer hands
+
+/* ══════════════════════════════════════
+   PARTICLES
+══════════════════════════════════════ */
+(function(){
+  const w=document.getElementById('pts');
+  for(let i=0;i<22;i++){
+    const p=document.createElement('div');p.className='pt';
+    const s=1+Math.random()*2;
+    p.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;
+      animation-duration:${12+Math.random()*12}s;animation-delay:${-Math.random()*16}s;`;
+    w.appendChild(p);
+  }
+})();
+
+/* ══════════════════════════════════════
+   RIPPLE
+══════════════════════════════════════ */
+document.addEventListener('click',e=>{
+  const l=document.getElementById('rl');
+  const r=document.createElement('div');r.className='rip';
+  r.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;width:54px;height:54px;`;
+  l.appendChild(r);setTimeout(()=>r.remove(),1000);
+});
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+/* ══════════════════════════════════════
+   SCREENS
+══════════════════════════════════════ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goNav(name){
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  const btn=document.getElementById('ni-'+name);
+  if(btn)btn.classList.add('active');
+  showScreen('scr-'+name);
+  if(name==='progress')refreshProgress();
+  if(name==='community')renderPosts();
+}
+
+/* ══════════════════════════════════════
+   LANGUAGE
+══════════════════════════════════════ */
+function setLang(l){
+  lang=l;T=TR[l];
+  document.getElementById('scr-lang').style.opacity='0';
+  document.getElementById('scr-lang').style.pointerEvents='none';
+  setTimeout(()=>{qIdx=0;answers={};renderQ();showScreen('scr-questions');},600);
+}
+
+/* ══════════════════════════════════════
+   QUESTIONS
+══════════════════════════════════════ */
+function getQs(){
+  const isAm=lang==='am';
+  return [
+    // 0 — Avatar pick (NEW — first real question)
+    {
+      id:'avatar',type:'avatar',icon:'✝',
+      label:{en:'YOUR GUARDIAN',am:'ጠባቂዎ'},
+      text:{en:'Choose your spiritual guardian.',am:'መንፈሳዊ ጠባቂዎን ይምረጡ።'},
+      sub:{en:'The icon that walks with you on this journey.',am:'ይህን ጉዞ አብሮዎ የሚሄደው ምልክት።'},
+    },
+    // 1 — Age
+    {
+      id:'age',type:'slider',icon:'🌱',
+      label:{en:'LET\'S BEGIN',am:'እንጀምር'},
+      text:{en:'How old are you?',am:'ዕድሜዎ ስንት ነው?'},
+      sub:{en:'This helps us understand where you are in life.',am:'ይህ በሕይወት ውስጥ ያሉበትን ደረጃ ለመረዳት ይረዳናል።'},
+      min:12,max:80,default:24,unit:{en:'years old',am:'ዓመት'},
+    },
+    // 2 — Feeling
+    {
+      id:'feeling',type:'choices',icon:'💛',
+      label:{en:'RIGHT NOW',am:'አሁን'},
+      text:{en:'How are you feeling in this moment?',am:'አሁን ስሜትዎ እንዴት ነው?'},
+      sub:{en:'Be honest. This is a safe, sacred space.',am:'솔직ย ይሁኑ። ይህ ደህንነቱ የተጠበቀ ቅዱስ ቦታ ነው።'},
+      choices:[
+        {ic:'😌',en:'At peace',am:'ሰላም'},
+        {ic:'😰',en:'Anxious / worried',am:'ጭንቀት / ስጋት'},
+        {ic:'😔',en:'Sad or empty',am:'ሀዘን ወይም ባዶነት'},
+        {ic:'😤',en:'Frustrated or angry',am:'ቅሬታ ወይም ቁጣ'},
+        {ic:'😞',en:'Lost or hopeless',am:'ጠፋ ወይም ተስፋ ቢስ'},
+        {ic:'🔥',en:'Motivated & seeking',am:'ተነሳሽ እና ፈላጊ'},
+      ],
+    },
+    // 3 — Struggles (grid)
+    {
+      id:'struggle',type:'grid',icon:'🌊',
+      label:{en:'YOUR HEART',am:'ልብዎ'},
+      text:{en:'What is weighing on you most?',am:'ከሁሉ ይበልጥ ምን ያሳዝንዎታል?'},
+      sub:{en:'Select all that apply.',am:'የሚመለከቱትን ሁሉ ይምረጡ።'},
+      multi:true,
+      choices:[
+        {ic:'😥',en:'Anxiety',am:'ጭንቀት'},
+        {ic:'🌑',en:'Depression',am:'ድብርት'},
+        {ic:'💔',en:'Grief / loss',am:'ሀዘን'},
+        {ic:'💸',en:'Financial stress',am:'ኢኮኖሚ ጫና'},
+        {ic:'👫',en:'Relationships',am:'ዝምድናዎች'},
+        {ic:'😴',en:'Loneliness',am:'ብቸኝነት'},
+        {ic:'🌀',en:'Confusion',am:'ግርታ'},
+        {ic:'💪',en:'Just want to grow',am:'ማደግ ብቻ'},
+      ],
+    },
+    // 4 — Faith
+    {
+      id:'faith',type:'choices',icon:'✝',
+      label:{en:'YOUR FAITH',am:'እምነትዎ'},
+      text:{en:'How is your relationship with God right now?',am:'አሁን ከእግዚአብሔር ጋር ያለዎ ዝምድና?'},
+      sub:{en:'There is no wrong answer here.',am:'እዚህ ምንም የሚሳሳት መልስ የለም።'},
+      choices:[
+        {ic:'🔥',en:'Strong & close',am:'ጠንካራ እና ቅርብ'},
+        {ic:'🌿',en:'Growing slowly',am:'በቀስታ እያደገ'},
+        {ic:'🌫️',en:'Distant / drifted away',am:'ሩቅ / ዘንፍቷል'},
+        {ic:'❓',en:'Questioning & searching',am:'እየጠየቅሁ ፈላጊ'},
+        {ic:'🌑',en:'Broken & struggling',am:'ተሰብሯል ታግሏል'},
+        {ic:'🌱',en:'Just starting my faith',am:'ሃይማኖቴን ጀምሬ'},
+      ],
+    },
+    // 5 — Prayer habit
+    {
+      id:'prayer_habit',type:'choices',icon:'🙏',
+      label:{en:'YOUR PRAYER LIFE',am:'የጸሎት ሕይወት'},
+      text:{en:'How consistent is your prayer life?',am:'የጸሎት ሕይወትዎ ምን ያህል ቋሚ ነው?'},
+      sub:{en:'Be real with yourself.',am:'ከራስዎ ጋር 솔직ย ይሁኑ።'},
+      choices:[
+        {ic:'🌟',en:'I pray daily, always',am:'ዘወትር ጸሎ አደርጋለሁ'},
+        {ic:'📅',en:'A few times a week',am:'በሳምንት ጥቂት ጊዜ'},
+        {ic:'🌊',en:'Inconsistent, I struggle',am:'ቋሚ አይደለም'},
+        {ic:'😔',en:'Rarely or never',am:'ብዙ አልፈጽምም'},
+        {ic:'🆕',en:'Just starting',am:'ሁልጊዜ ጀምር'},
+      ],
+    },
+    // 6 — What they need (grid)
+    {
+      id:'need',type:'grid',icon:'🌟',
+      label:{en:'YOUR NEED',am:'ፍላጎትዎ'},
+      text:{en:'What do you need most from God?',am:'ከእግዚአብሔር ምን ያስፈልጎታል?'},
+      sub:{en:'Select everything that speaks to your heart.',am:'ልብዎን የሚናገሩትን ሁሉ ይምረጡ።'},
+      multi:true,
+      choices:[
+        {ic:'☮️',en:'Peace',am:'ሰላም'},
+        {ic:'💪',en:'Strength',am:'ጥንካሬ'},
+        {ic:'🧠',en:'Clarity',am:'ግልጽነት'},
+        {ic:'💔',en:'Healing',am:'ፈውስ'},
+        {ic:'🙏',en:'Forgiveness',am:'ይቅርታ'},
+        {ic:'❤️',en:'Love',am:'ፍቅር'},
+        {ic:'🛡️',en:'Protection',am:'ጥበቃ'},
+        {ic:'🌱',en:'Growth',am:'እድገት'},
+      ],
+    },
+    // 7 — Session length
+    {
+      id:'session_len',type:'choices',icon:'⏱',
+      label:{en:'YOUR TIME',am:'ጊዜዎ'},
+      text:{en:'How long can you commit to prayer daily?',am:'በቀን ለጸሎት ምን ያህል ጊዜ?'},
+      sub:{en:'Even 5 minutes, given fully, moves mountains.',am:'ሙሉ ልብ ሲሰጥ 5 ደቂቃ ተራሮችን ያንቀሳቅሳል።'},
+      choices:[
+        {ic:'🌱',en:'5 minutes',am:'5 ደቂቃ'},
+        {ic:'🌿',en:'10–15 minutes',am:'10–15 ደቂቃ'},
+        {ic:'🌳',en:'20–30 minutes',am:'20–30 ደቂቃ'},
+        {ic:'🌟',en:'An hour or more',am:'አንድ ሰዓት +'},
+      ],
+    },
+    // 8 — Name
+    {
+      id:'name',type:'text',icon:'✝',
+      label:{en:'FINALLY',am:'በመጨረሻ'},
+      text:{en:'What shall we call you?',am:'እናንተን ምን ብለን እንጠራዎ?'},
+      sub:{en:'Your name, a nickname, or "child of God" — your choice.',am:'ስምዎ ወይም "የእግዚአብሔር ልጅ" — ምርጫዎ።'},
+      placeholder:{en:'Your name...',am:'ስምዎ...'},
+    },
+  ];
+}
+
+function renderQ(){
+  const qs=getQs();
+  if(qIdx>=qs.length){startAI();return;}
+  const q=qs[qIdx];
+  const lbl=q.label[lang]||q.label.en;
+  const txt=q.text[lang]||q.text.en;
+  const sub=q.sub[lang]||q.sub.en;
+  const cur=answers[q.id];
+
+  let inner='';
+
+  if(q.type==='avatar'){
+    inner=`
+      <div class="av-picker-title">${T.av_pick}</div>
+      <div class="av-grid" id="av-grid">
+        ${AVATARS.map((a,i)=>`
+          <div class="av-item${selAv===AVATARS[i]?' sel':''}" onclick="pickAvatar(${i})" data-idx="${i}">
+            <span style="font-size:28px">${a.em}</span>
+            <div class="av-check">✓</div>
+          </div>
+        `).join('')}
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:.5px;" id="av-name-show">${selAv.name}</div>
+    `;
+  } else if(q.type==='slider'){
+    const val=cur!==undefined?cur:q.default;
+    inner=`
+      <div class="slider-val" id="sv">${val}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">${q.unit[lang]||q.unit.en}</div>
+      <div class="slider-wrap">
+        <input type="range" id="sl" min="${q.min}" max="${q.max}" value="${val}"
+          style="--pct:${((val-q.min)/(q.max-q.min))*100}%"
+          oninput="slUpdate(this,'${q.id}','${q.unit[lang]||q.unit.en}')">
+        <div class="slider-labels"><span>${q.min}</span><span>${q.max}</span></div>
+      </div>
+    `;
+  } else if(q.type==='choices'){
+    inner=`<div class="choices">
+      ${q.choices.map((c,i)=>`
+        <div class="ch${cur===i?' sel':''}" onclick="pickCh(${i},'${q.id}')">
+          <span class="ch-ic">${c.ic}</span>${c[lang]||c.en}
+        </div>
+      `).join('')}
+    </div>`;
+  } else if(q.type==='grid'){
+    const sel=cur||[];
+    inner=`<div style="font-size:10px;color:var(--muted);letter-spacing:2px;margin-bottom:10px;">${lang==='am'?'ሁሉ ይምረጡ':'SELECT ALL THAT APPLY'}</div>
+    <div class="chgrid">
+      ${q.choices.map((c,i)=>`
+        <div class="chcard${sel.includes(i)?' sel':''}" onclick="toggleGrid(${i},'${q.id}')">
+          <div class="chcard-ic">${c.ic}</div>
+          <div>${c[lang]||c.en}</div>
+        </div>
+      `).join('')}
+    </div>`;
+  } else if(q.type==='text'){
+    inner=`<input class="qinput" id="nameinp" type="text"
+      placeholder="${q.placeholder[lang]||q.placeholder.en}"
+      value="${cur||''}"
+      oninput="answers['${q.id}']=this.value">`;
+  }
+
+  const html=`
+    <div class="qwrap">
+      <div class="qicon">${q.icon}</div>
+      <div class="qlabel">${lbl}</div>
+      <div class="qtext${lang==='am'?' am':''}">${txt}</div>
+      <div class="qsub">${sub}</div>
+      ${inner}
+    </div>
+  `;
+
+  const r=document.getElementById('qrender');
+  r.style.opacity='0';r.style.transform='translateY(14px)';
+  setTimeout(()=>{
+    r.innerHTML=html;
+    r.style.transition='all .5s cubic-bezier(.4,0,.2,1)';
+    r.style.opacity='1';r.style.transform='translateY(0)';
+  },160);
+
+  document.getElementById('qctabtn').textContent=T.cont;
+  const backBtn=document.getElementById('qbackbtn');
+  backBtn.textContent=T.back;
+  backBtn.style.display=qIdx>0?'block':'none';
+}
+
+function pickAvatar(idx){
+  selAv=AVATARS[idx];
+  answers['avatar']=idx;
+  document.querySelectorAll('.av-item').forEach((el,i)=>{
+    el.classList.toggle('sel',i===idx);
+  });
+  const nameEl=document.getElementById('av-name-show');
+  if(nameEl)nameEl.textContent=selAv.name;
+}
+
+function slUpdate(el,qId,unit){
+  const v=parseInt(el.value);
+  document.getElementById('sv').textContent=v;
+  answers[qId]=v;
+  const pct=((v-parseInt(el.min))/(parseInt(el.max)-parseInt(el.min))*100)+'%';
+  el.style.setProperty('--pct',pct);
+}
+
+function pickCh(idx,qId){
+  answers[qId]=idx;
+  document.querySelectorAll('.ch').forEach((c,i)=>c.classList.toggle('sel',i===idx));
+}
+
+function toggleGrid(idx,qId){
+  if(!answers[qId])answers[qId]=[];
+  const arr=answers[qId];
+  const pos=arr.indexOf(idx);
+  if(pos>-1)arr.splice(pos,1);else arr.push(idx);
+  document.querySelectorAll('.chcard').forEach((c,i)=>c.classList.toggle('sel',arr.includes(i)));
+}
+
+function nextQ(){
+  const qs=getQs();
+  const q=qs[qIdx];
+  if(q.type==='slider'&&answers[q.id]===undefined)answers[q.id]=q.default;
+  qIdx++;
+  if(qIdx>=qs.length)startAI();else renderQ();
+}
+function prevQ(){if(qIdx>0){qIdx--;renderQ();}}
+
+/* ══════════════════════════════════════
+   AI PERSONALIZING
+══════════════════════════════════════ */
+function startAI(){
+  showScreen('scr-ai');
+  document.getElementById('ai-title').textContent=T.ai_title;
+  document.getElementById('ai-sub').textContent=T.ai_sub;
+  document.getElementById('ai-av').textContent=selAv.em;
+
+  const stepsEl=document.getElementById('ai-steps');
+  stepsEl.innerHTML=T.ai_steps.map(s=>`
+    <div class="ai-step">
+      <span class="ai-step-ic">${s.ic}</span>
+      <span>${s.txt}</span>
+      <span class="ai-chk">✓</span>
+    </div>
+  `).join('');
+
+  const steps=stepsEl.querySelectorAll('.ai-step');
+  let i=0;
+  function rev(){
+    if(i<steps.length){
+      steps[i].classList.add('show');
+      setTimeout(()=>{steps[i].classList.add('done');i++;rev();},850);
+    } else {
+      setTimeout(buildProfile,700);
+    }
+  }
+  setTimeout(rev,350);
+}
+
+/* ══════════════════════════════════════
+   BUILD PROFILE + HOME
+══════════════════════════════════════ */
+function buildProfile(){
+  const qs=getQs();
+  const name=answers['name']||(lang==='am'?'የእግዚአብሔር ልጅ':'Child of God');
+  const ageVal=answers['age']||24;
+  const feelingIdx=answers['feeling'];
+  const struggles=answers['struggle']||[];
+  const faithIdx=answers['faith'];
+  const needIdxs=answers['need']||[];
+  const sessionIdx=answers['session_len'];
+
+  const feelingChoices=qs[2].choices;
+  const faithChoices=qs[4].choices;
+  const struggleChoices=qs[3].choices;
+  const needChoices=qs[6].choices;
+  const sessionChoices=qs[7].choices;
+
+  const feelingTxt=feelingIdx!==undefined?(feelingChoices[feelingIdx][lang]||feelingChoices[feelingIdx].en):'searching';
+  const faithTxt=faithIdx!==undefined?(faithChoices[faithIdx][lang]||faithChoices[faithIdx].en):'seeking';
+  const sessionTxt=sessionIdx!==undefined?(sessionChoices[sessionIdx][lang]||sessionChoices[sessionIdx].en):(lang==='am'?'10 ደቂቃ':'10 min');
+  const struggleTags=struggles.map(i=>struggleChoices[i]?struggleChoices[i][lang]||struggleChoices[i].en:'').filter(Boolean);
+  const needTags=needIdxs.map(i=>needChoices[i]?needChoices[i][lang]||needChoices[i].en:'').filter(Boolean);
+
+  userProfile={name,age:ageVal,feeling:feelingTxt,faith:faithTxt,struggles:struggleTags,needs:needTags,session:sessionTxt,avatar:selAv};
+
+  buildHomeUI();
+  loadDefaultPosts();
+  showScreen('scr-home');
+  const nav=document.getElementById('bnav');
+  nav.style.display='block';
+  document.getElementById('toast').classList.add('navup');
+  applyNavLabels();
+}
+
+function buildHomeUI(){
+  const p=userProfile;
+  const h=new Date().getHours();
+  const greet=h<12?T.gm:h<18?T.ga:T.ge;
+  document.getElementById('hm-greet').textContent=greet;
+  document.getElementById('hm-title').textContent=T.peace+' '+p.name;
+  document.getElementById('hm-plan-lbl').textContent=T.plan_lbl;
+  document.getElementById('hm-verse-lbl').textContent=T.verse_lbl;
+
+  // Update profile button with avatar
+  document.getElementById('hm-prof-btn').textContent=p.avatar.em;
+  document.getElementById('ni-profile-ic').textContent=p.avatar.em;
+
+  // Stats row
+  document.getElementById('sc-streak').textContent=streak;
+  document.getElementById('sc-mins').textContent=totalMins;
+  document.getElementById('sc-sess').textContent=sessions;
+  document.getElementById('sc-s-lbl').textContent=T.sc_s;
+  document.getElementById('sc-m-lbl').textContent=T.sc_m;
+  document.getElementById('sc-ss-lbl').textContent=T.sc_ss;
+
+  // Profile card
+  const allTags=[...p.struggles,...p.needs].slice(0,5);
+  document.getElementById('profile-card').innerHTML=`
+    <div class="pc-row">
+      <div class="pc-av">${p.avatar.em}</div>
+      <div>
+        <div class="pc-name">${p.name}</div>
+        <div class="pc-sub">${p.age} · ${p.feeling}</div>
+      </div>
+    </div>
+    <div class="tags">${allTags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+  `;
+
+  // Plan
+  const plan=buildPlan(p);
+  document.getElementById('plan-items').innerHTML=plan.map(item=>`
+    <div class="plan-item" onclick="toast('${lang==='am'?'ክፍለ ጊዜ ሲጀምር':'Starting session...'} 🙏')">
+      <div class="pi-ic">${item.ic}</div>
+      <div>
+        <div class="pi-title">${item.title}</div>
+        <div class="pi-sub">${item.sub}</div>
+      </div>
+      <div class="pi-dur">${item.dur}</div>
+    </div>
+  `).join('');
+
+  // Verse
+  const v=getVerse(p);
+  document.getElementById('v-txt').textContent=v.t;
+  document.getElementById('v-ref').textContent=v.r;
+}
+
+function buildPlan(p){
+  const isAm=lang==='am';
+  const dur=p.session.includes('5')?'5 min':p.session.includes('10')?'12 min':p.session.includes('20')?'25 min':'45 min';
+  const s=p.struggles.join(' ').toLowerCase();
+
+  if(s.includes('anxiet')||s.includes('ጭንቀት'))return[
+    {ic:'🌬',title:isAm?'የሰላም ጸሎት':'Breath Prayer',sub:isAm?'ጭንቀቶን ለጌታ ስጡ':'Surrender anxiety to the Lord',dur},
+    {ic:'📖',title:isAm?'ፊልጵስዩስ 4:6-7':'Philippians 4:6–7',sub:isAm?'ምንም ለምንም አትጨነቁ':'Do not be anxious about anything',dur:'5 min'},
+    {ic:'🎵',title:isAm?'ሰላም ዜማ':'Calming Chant',sub:isAm?'ሃሌሉያ ዜማ':'Soft repetitive praise',dur:'8 min'},
+  ];
+  if(s.includes('depress')||s.includes('ድብርት'))return[
+    {ic:'🕯',title:isAm?'የተስፋ ጸሎት':'Prayer of Hope',sub:isAm?'ጨለማ ቢሆን ብርሃን':'Even in darkness, light comes',dur},
+    {ic:'📖',title:isAm?'መዝሙር 34:18':'Psalm 34:18',sub:isAm?'ልብ ለተሰበሩ ቅርብ':'Close to the brokenhearted',dur:'5 min'},
+    {ic:'🙏',title:isAm?'የምሽት ጸሎት':'Evening Surrender',sub:isAm?'ዛሬ ሁሉ ስጡ':'Give today completely to Him',dur:'10 min'},
+  ];
+  if(s.includes('grief')||s.includes('ሀዘን'))return[
+    {ic:'💧',title:isAm?'የሃዘን ጸሎት':'Prayer Through Grief',sub:isAm?'እንባዎ ጸሎት ነው':'Your tears are prayers',dur},
+    {ic:'📖',title:'Psalm 23',sub:isAm?'ሞት ሸለቆ ቢሆን':'Even through the valley',dur:'5 min'},
+  ];
+  return[
+    {ic:'🙏',title:isAm?'የጠዋት ጸሎት':'Morning Prayer',sub:isAm?'ቀኑን ለእርሱ ስጡ':'Give the day to Him first',dur},
+    {ic:'📖',title:isAm?'ዕለታዊ ጥቅስ':'Daily Bible Verse',sub:isAm?'ዛሬ ለናንተ ቃሉ':'His word for you today',dur:'5 min'},
+    {ic:'🌙',title:isAm?'የምሽት ናዝ':'Evening Reflection',sub:isAm?'ዛሬ የሆነው ሁሉ':'Bring the day to close with God',dur:'8 min'},
+  ];
+}
+
+function getVerse(p){
+  const s=(p.struggles.join(' ')+' '+p.needs.join(' ')).toLowerCase();
+  if(s.includes('anxiet')||s.includes('ጭንቀት'))return{t:'"Do not be anxious about anything, but in every situation, present your requests to God."',r:'PHILIPPIANS 4:6'};
+  if(s.includes('depress')||s.includes('ድብርት'))return{t:'"The Lord is close to the brokenhearted and saves those who are crushed in spirit."',r:'PSALM 34:18'};
+  if(s.includes('grief')||s.includes('ሀዘን'))return{t:'"Blessed are those who mourn, for they will be comforted."',r:'MATTHEW 5:4'};
+  if(s.includes('peace')||s.includes('ሰላም'))return{t:'"Peace I leave with you; my peace I give you. Not as the world gives do I give to you."',r:'JOHN 14:27'};
+  if(s.includes('heal')||s.includes('ፈውስ'))return{t:'"He heals the brokenhearted and binds up their wounds."',r:'PSALM 147:3'};
+  if(s.includes('strength')||s.includes('ጥንካሬ'))return{t:'"I can do all things through Christ who strengthens me."',r:'PHILIPPIANS 4:13'};
+  return{t:'"For I know the plans I have for you, declares the Lord, plans to prosper you and not to harm you."',r:'JEREMIAH 29:11'};
+}
+
+/* ══════════════════════════════════════
+   PROGRESS
+══════════════════════════════════════ */
+function refreshProgress(){
+  const T2=T;
+  document.getElementById('prog-hdr').textContent=T2.prog_hdr;
+  document.getElementById('ring-title').textContent=T2.ring_title;
+  document.getElementById('wk-lbl').textContent=T2.wk_lbl;
+  document.getElementById('ms-lbl').textContent=T2.ms_lbl;
+  document.getElementById('p-s-lbl').textContent=T2.p_s_lbl;
+  document.getElementById('p-m-lbl').textContent=T2.p_m_lbl;
+  document.getElementById('p-ss-lbl').textContent=T2.p_ss_lbl;
+  document.getElementById('p-w-lbl').textContent=T2.p_w_lbl;
+
+  document.getElementById('p-streak').textContent=streak;
+  document.getElementById('p-mins').textContent=totalMins;
+  document.getElementById('p-sess').textContent=sessions;
+  const weekPct=sessions>0?Math.min(100,Math.round(sessions/7*100)):0;
+  document.getElementById('p-week').textContent=weekPct+'%';
+
+  // Consistency ring
+  const arc=document.getElementById('ring-arc');
+  const circ=352;
+  const offset=circ*(1-weekPct/100);
+  arc.setAttribute('stroke-dashoffset',offset);
+  document.getElementById('ring-pct').textContent=weekPct+'%';
+  document.getElementById('ring-unit').textContent=T2.wk_lbl;
+
+  // Weekly bars
+  const today=new Date().getDay();
+  const days=lang==='am'?['እ','ሰ','ሠ','ረ','ሐ','አ','ቅ']:['S','M','T','W','T','F','S'];
+  const maxV=Math.max(...weekData,1);
+  const barsEl=document.getElementById('wk-bars');
+  barsEl.innerHTML='';
+  for(let i=0;i<7;i++){
+    const dayIdx=(today-6+i+7)%7;
+    const h=Math.round((weekData[dayIdx]/maxV)*76);
+    const isToday=dayIdx===today;
+    barsEl.innerHTML+=`<div class="wk-col">
+      <div class="wk-bar" style="height:${Math.max(4,h)}px;${isToday?'background:linear-gradient(180deg,rgba(201,146,74,.9),rgba(201,146,74,.4));':''}"></div>
+      <div class="wk-day" style="${isToday?'color:var(--gold);':'color:var(--muted);'}">${days[i]}</div>
+    </div>`;
+  }
+
+  // Milestones
+  const ms=T2.ms;
+  const earned=[sessions>=1,streak>=3,streak>=7,streak>=30];
+  const msEl=document.getElementById('milestones');
+  msEl.innerHTML=ms.map((m,i)=>`
+    <div class="milestone">
+      <div class="ms-ic">${m.ic}</div>
+      <div>
+        <div class="ms-title">${m.t}</div>
+        <div class="ms-sub">${m.s}</div>
+      </div>
+      <div class="ms-badge${earned[i]?'':' locked'}" style="${earned[i]?'background:rgba(106,191,106,.15);border-color:rgba(106,191,106,.3);color:#6abf6a;':''}">
+        ${earned[i]?'✓ '+(lang==='am'?'ተሰጥቷል':'EARNED'):(lang==='am'?'ተቆልፏል':'LOCKED')}
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ══════════════════════════════════════
+   COMMUNITY POSTS
+══════════════════════════════════════ */
+function loadDefaultPosts(){
+  posts=[
+    {av:'🛡️',name:'Selamawit T.',time:'2h · 7 day streak 🔥',mood:lang==='am'?'ሰላም':'Peaceful',
+      txt:'Completed morning prayer. Feeling God\'s peace today. አምላክ ይባርካችሁ 🙏',likes:24,liked:false},
+    {av:'📿',name:'Dawit M.',time:'5h · 14 day streak 🔥',mood:lang==='am'?'ምስጋና':'Grateful',
+      txt:'30 minutes of uninterrupted prayer this morning. This app truly helps me stay disciplined in my walk.',likes:41,liked:false},
+    {av:'🕊️',name:'Hanna B.',time:'Yesterday · 21 day streak 🔥',mood:lang==='am'?'ፈውስ':'Healing',
+      txt:'"He heals the brokenhearted." — Psalm 147:3. Hold on, family. He sees your pain. 🕊️',likes:67,liked:false},
+  ];
+  renderPosts();
+}
+
+function renderPosts(){
+  const feed=document.getElementById('posts-feed');
+  if(!feed)return;
+  document.getElementById('cm-hdr').textContent=T.cm_hdr;
+  feed.innerHTML=posts.map((p,i)=>`
+    <div class="post" id="post${i}">
+      <div class="post-hdr">
+        <div class="post-av">${p.av}</div>
+        <div>
+          <div class="post-name">${p.name}</div>
+          <div class="post-time">${p.time}</div>
+        </div>
+        <div class="post-mood">${p.mood}</div>
+      </div>
+      <div class="post-txt">${p.txt}</div>
+      <div class="post-acts">
+        <div class="pact" onclick="likePost(${i})">❤️ <span id="lk${i}">${p.likes}</span></div>
+        <div class="pact" onclick="toast('${lang==='am'?'አስተያየቶች ብዙም ሳይቆይ':'Comments coming soon'} 💬')">💬 ${lang==='am'?'መልስ':'Reply'}</div>
+        <div class="pact" onclick="toast('${lang==='am'?'ታርቋል':'Shared'} 🕊️')">🕊️ ${lang==='am'?'አጋራ':'Share'}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function likePost(i){
+  if(!posts[i].liked){
+    posts[i].liked=true;posts[i].likes++;
+    document.getElementById('lk'+i).textContent=posts[i].likes;
+    document.querySelector(`#post${i} .pact`).style.color='var(--gold)';
+  }
+}
+
+/* ══════════════════════════════════════
+   JOURNAL — FIXED
+══════════════════════════════════════ */
+function openJournal(){
+  // Reset
+  document.getElementById('j-text').value='';
+  document.getElementById('j-count').textContent='0';
+  selectedMood='';
+
+  // Apply language
+  document.getElementById('j-title').textContent=T.j_title;
+  document.getElementById('j-sub').textContent=T.j_sub;
+  document.getElementById('j-post-btn').textContent=T.j_post;
+  document.querySelector('.jcancel-btn').textContent=T.j_cancel;
+  document.getElementById('j-text').placeholder=lang==='am'?'ልብዎ ያለውን ይፃፉ...':'Write what\'s on your heart...';
+
+  // Mood chips
+  const moodRow=document.getElementById('mood-row');
+  moodRow.innerHTML=T.moods.map(m=>`<div class="mchip" onclick="pickMood(this,'${m}')">${m}</div>`).join('');
+
+  document.getElementById('joverlay').classList.add('open');
+  setTimeout(()=>{
+    const ta=document.getElementById('j-text');
+    if(ta)ta.focus();
+  },520);
+}
+
+function closeJournal(){
+  document.getElementById('joverlay').classList.remove('open');
+}
+function jOverlayTap(e){
+  if(e.target===document.getElementById('joverlay'))closeJournal();
+}
+
+function pickMood(el,mood){
+  document.querySelectorAll('.mchip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  selectedMood=mood;
+}
+
+function updateCounter(){
+  const ta=document.getElementById('j-text');
+  document.getElementById('j-count').textContent=ta.value.length;
+}
+
+function submitPost(){
+  const txt=document.getElementById('j-text').value.trim();
+  if(!txt){
+    toast(lang==='am'?'ምንም አልፃፉም 🙏':'Please write something first 🙏');
+    document.getElementById('j-text').focus();
+    return;
+  }
+  const mood=selectedMood||(lang==='am'?'🙏 ጸሎት':'🙏 Prayerful');
+  const name=userProfile.name||(lang==='am'?'የእግዚአብሔር ልጅ':'Child of God');
+  const av=userProfile.avatar?userProfile.avatar.em:selAv.em;
+
+  posts.unshift({
+    av,name,
+    time:lang==='am'?'አሁን ብቻ · 🔥':'Just now · 🔥',
+    mood,txt,likes:0,liked:false,
+  });
+
+  closeJournal();
+  renderPosts();
+  goNav('community');
+  setTimeout(()=>toast(lang==='am'?'ልብዎ ከማህበረሰቡ ጋር ተጋርቷል 🕊️':'Your heart is shared with the community 🕊️'),400);
+}
+
+/* ══════════════════════════════════════
+   PROFILE MODAL
+══════════════════════════════════════ */
+function openProfile(){
+  const p=userProfile;
+  if(!p.name){toast('Complete onboarding first 🙏');return;}
+  document.getElementById('p-av-big').textContent=p.avatar?p.avatar.em:selAv.em;
+  document.getElementById('p-name-big').textContent=p.name;
+  document.getElementById('p-sub-txt').textContent=
+    (lang==='am'?'ዛሬ አባል · ':'Member since today · ')+streak+(lang==='am'?' ቀን streak':' day streak')+' 🔥';
+  document.getElementById('ps-streak').textContent=streak;
+  document.getElementById('ps-mins').textContent=totalMins;
+  document.getElementById('ps-sess').textContent=sessions;
+  document.getElementById('ps-s-lbl').textContent=lang==='am'?'STREAK':'STREAK';
+  document.getElementById('ps-m-lbl').textContent=lang==='am'?'ደቂቃ':'MINUTES';
+  document.getElementById('ps-ss-lbl').textContent=lang==='am'?'ክፍለ ጊዜ':'SESSIONS';
+
+  const allTags=[...( p.struggles||[]),...(p.needs||[])].slice(0,6);
+  document.getElementById('p-tags').innerHTML=allTags.map(t=>`<span class="tag">${t}</span>`).join('');
+
+  document.getElementById('poverlay').classList.add('open');
+}
+function closeProfile(){document.getElementById('poverlay').classList.remove('open');}
+function pOverlayTap(e){if(e.target===document.getElementById('poverlay'))closeProfile();}
+
+/* ══════════════════════════════════════
+   NAV LABELS
+══════════════════════════════════════ */
+function applyNavLabels(){
+  document.getElementById('nl-home').textContent=T.nl_home;
+  document.getElementById('nl-progress').textContent=T.nl_prog;
+  document.getElementById('nl-community').textContent=T.nl_comm;
+  document.getElementById('nl-profile').textContent=T.nl_prof;
+}
+</script>
+</body>
+</html>
